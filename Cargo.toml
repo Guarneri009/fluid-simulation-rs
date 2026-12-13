@@ -1,0 +1,46 @@
+[package]
+name = "fluid-simulation-rs"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Rust の構造体を安全に "生のバイト列" として GPU に渡すためのクレート
+bytemuck = { version = "1.24.0", features = ["derive"] }
+wgpu = "26.0.1"
+winit = "0.30.12"
+log = "0.4"
+rand = "0.9"
+# FFT による拡散・圧力投影（CPU 版。WASM でも動作）
+realfft = "3.5.1"
+rustfft = "6.4"
+
+[features]
+# cuFFT（NVIDIA GPU）で拡散・圧力投影を行う。ネイティブ限定。
+# CUDA ライブラリは実行時に動的ロードし、見つからなければ CPU 版にフォールバックする。
+cufft = ["dep:cudarc"]
+
+# ネイティブ用
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+pollster = "0.4.0"
+env_logger = "0.11"
+cudarc = { version = "0.19", optional = true, default-features = false, features = [
+    "std",
+    "driver",
+    "cufft",
+    "nvrtc",
+    "cuda-12030",
+    "dynamic-loading",
+] }
+
+# Web用
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+console_error_panic_hook = "0.1"
+console_log = "1"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Document", "Window", "Element", "HtmlCanvasElement", "HtmlElement", "DomTokenList"] }
+getrandom = { version = "0.3", features = ["wasm_js"] }

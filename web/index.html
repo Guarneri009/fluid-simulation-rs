@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d1117;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #velocity-grid {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(22, 27, 34, 0.95);
+            color: #c9d1d9;
+            font-family: monospace;
+            font-size: 13px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 12px;
+        }
+        #velocity-grid.visible {
+            display: flex;
+        }
+        #velocity-grid .label {
+            color: #8b949e;
+            font-size: 12px;
+        }
+        #velocity-grid table {
+            border-collapse: collapse;
+        }
+        #velocity-grid td {
+            padding: 4px 8px;
+            border: 1px solid #30363d;
+            text-align: center;
+            min-width: 110px;
+        }
+        #velocity-grid td.center {
+            background: #21262d;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="velocity-grid"></div>
+    <script type="module">
+        // Canvasのサイズをグリッドサイズに固定（256x256）
+        const canvas = document.getElementById('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+
+        // 右クリックのブラウザコンテキストメニューを無効化
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        import('./pkg/fluid_simulation_rs.js').then(module => {
+            module.default();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# rustfmt 設定
+# NOTE: imports_granularity は nightly 限定のため、
+# rust-analyzer 側の imports.granularity.group: "module" で制御する
